@@ -376,9 +376,9 @@ body.lock{overflow:hidden}
       json:async function(prompt){
         var r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})});
         if(r.status===429){var e=new Error('limite');e.code='rate_limited';throw e}
-        if(!r.ok){var e2=new Error('errore');e2.code='failed';throw e2}
+        if(!r.ok){var dd={};try{dd=await r.json()}catch(x){}var e2=new Error(String(dd.detail||dd.error||('errore '+r.status)).slice(0,160));e2.code='failed';throw e2}
         var d=await r.json();
-        return JSON.parse(String(d.text).replace(/^```(?:json)?\s*|\s*```$/g,''));
+        try{return JSON.parse(String(d.text).replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(x){var e3=new Error('risposta non leggibile');e3.code='failed';throw e3}
       }
     };
   }};
@@ -739,7 +739,7 @@ body.lock{overflow:hidden}
     }catch(e){
       out.textContent='';
       var code=e&&e.code;
-      out.appendChild(pmsg(code==='rate_limited'?'Troppe richieste in poco tempo: riprovate tra qualche istante.':code==='not_granted'?'Questa funzione non è disponibile qui.':'Non sono riuscito a trovare dei consigli. Riprovate tra poco.'));
+      out.appendChild(pmsg(code==='rate_limited'?'Troppe richieste in poco tempo: riprovate tra qualche istante.':code==='not_granted'?'Questa funzione non è disponibile qui.':'Non sono riuscito a trovare dei consigli. Riprovate tra poco.'+(e&&e.message&&e.code==='failed'?' ('+e.message+')':'')));
     }finally{btn.disabled=false}
   }
   ['Un romanzo d\'amore','Un libro di cucina sui fritti misti','Un giallo o un thriller','Qualcosa di storia'].forEach(function(t){
